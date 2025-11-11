@@ -1,0 +1,20 @@
+[
+  {
+    "id": "e4d237fa-41af-473a-b099-5ffb6ed12fe2",
+    "doubt_id": "964e396e-7a81-4965-acde-b95082ffd82d",
+    "faculty_email": "rahul22@gmail.com",
+    "faculty_name": "Rahul Singh (AI Assistant)",
+    "reply_text": "In Database Management Systems, this concept relates to how data is organized and accessed. Let me provide you with a comprehensive explanation. In DBMS, this is particularly important because it forms the foundation for more advanced topics. If you need further clarification on any specific aspect, feel free to ask follow-up questions. I'm here to help you understand this better!",
+    "timestamp": "2025-11-10T21:34:43.405057",
+    "is_ai_reply": true
+  },
+  {
+    "id": "5b9981bd-7265-4f9f-9209-ff46e8ad0df7",
+    "doubt_id": "361f3533-e6b7-437e-910c-af83fcf5e9b2",
+    "faculty_email": "rahul22@gmail.com",
+    "faculty_name": "Rahul Singh",
+    "reply_text": "Normalization is the process of organizing data in a database to reduce redundancy and dependency. Key forms: 1NF (atomic values), 2NF (no partial dependencies), 3NF (no transitive dependencies).",
+    "timestamp": "2025-11-10T21:48:04.116962",
+    "is_ai_reply": false
+  }
+]

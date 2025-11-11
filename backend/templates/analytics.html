@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics - Student Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/home">Home</a></li>
+      <li><a href="/feedback">Feedback</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="container analytics-container fade-in-up">
+    <h2> Feedback Analytics</h2>
+    <p class="analytics-subtitle">View comprehensive insights and statistics about feedback data</p>
+    
+    <div class="analytics-grid">
+      <div class="stat-card fade-in-up stagger-1" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <h3>{{ total_feedback }}</h3>
+        <p>Total Feedback</p>
+      </div>
+      
+      <div class="stat-card fade-in-up stagger-2" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h3>{{ average_rating }}</h3>
+        <p>Average Rating</p>
+      </div>
+      
+      <div class="stat-card fade-in-up stagger-3" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <h3>{{ active_users }}</h3>
+        <p>Active Users</p>
+      </div>
+      
+      <div class="stat-card fade-in-up stagger-1" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <h3>{{ faculties_rated }}</h3>
+        <p>Faculties Rated</p>
+      </div>
+    </div>
+
+    <div class="chart-placeholder fade-in-up stagger-2">
+      <div>
+        <div>📊</div>
+        <h3>Charts Coming Soon</h3>
+        <p>Detailed charts and data visualizations will appear here once feedback is stored in the database.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-10px) scale(1.05)';
+      });
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>

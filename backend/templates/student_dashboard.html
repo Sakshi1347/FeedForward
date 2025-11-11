@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/student-dashboard">Dashboard</a></li>
+      <li><a href="/student-feedback-history">My Feedbacks</a></li>
+      <li><a href="/student-doubt-desk">Doubt Desk</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <section class="dashboard-hero">
+    <h1>Student Dashboard</h1>
+    <p>Submit feedback and track responses from faculty</p>
+    {% if user %}
+    <div class="user-info">
+      <span> {{ user.name }}</span>
+      <span> {{ user.email }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="dashboard-container">
+    <div class="submit-feedback-section fade-in-up">
+      <h2 class="section-title"> Submit New Feedback</h2>
+      
+      <form method="POST" action="/submit-feedback" class="feedback-form">
+        <div class="form-group">
+          <label for="faculty_email">Select Faculty:</label>
+          <select name="faculty_email" id="faculty_email" required>
+            <option value="">-- Select Faculty --</option>
+            {% for faculty in faculties %}
+            <option value="{{ faculty.email }}" data-name="{{ faculty.name }}">
+              {{ faculty.name }} ({{ faculty.email }})
+            </option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="faculty_name" id="faculty_name">
+        </div>
+
+        <div class="form-group">
+          <label for="subject">Subject/Course:</label>
+          <input type="text" id="subject" name="subject" placeholder="Enter subject or course name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="rating">Rating:</label>
+          <select id="rating" name="rating" required>
+            <option value="">Select rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Very Good</option>
+            <option value="3">⭐⭐⭐ Good</option>
+            <option value="2">⭐⭐ Fair</option>
+            <option value="1">⭐ Poor</option>
+          </select>
+        </div>
+
+        <div class="form-group anonymous-toggle">
+          <label class="checkbox-wrapper">
+            <input type="checkbox" id="anonymous" name="anonymous" value="1">
+            <span>Submit this feedback anonymously</span>
+          </label>
+          <p class="helper-text">When selected, your name will appear as "Anonymous User" to faculty members.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="feedback">Your Feedback:</label>
+          <textarea id="feedback" name="feedback" rows="6" placeholder="Write your feedback here..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary pulse-on-hover">🚀 Submit Feedback</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Update hidden faculty name field when selection changes
+    document.getElementById('faculty_email').addEventListener('change', function() {
+      const selectedOption = this.options[this.selectedIndex];
+      if (selectedOption.value) {
+        document.getElementById('faculty_name').value = selectedOption.getAttribute('data-name');
+      }
+    });
+  </script>
+</body>
+</html>
+

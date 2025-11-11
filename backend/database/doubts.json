@@ -1,0 +1,26 @@
+[
+  {
+    "id": "964e396e-7a81-4965-acde-b95082ffd82d",
+    "student_email": "sakshi22@gmail.com",
+    "student_name": "Sakshi ",
+    "faculty_email": "rahul22@gmail.com",
+    "faculty_name": "Rahul Singh",
+    "question": "Sir could you please explain DDL commands??",
+    "subject": "DBMS",
+    "status": "pending",
+    "timestamp": "2025-11-01T21:51:05.884079",
+    "replies": []
+  },
+  {
+    "id": "361f3533-e6b7-437e-910c-af83fcf5e9b2",
+    "student_email": "sakshi22@gmail.com",
+    "student_name": "Sakshi ",
+    "faculty_email": "rahul22@gmail.com",
+    "faculty_name": "Rahul Singh",
+    "question": "what is normalization",
+    "subject": "dbms",
+    "status": "pending",
+    "timestamp": "2025-11-10T21:35:38.524972",
+    "replies": []
+  }
+]

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard - Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/faculty.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/faculty-dashboard">Dashboard</a></li>
+      <li><a href="/faculty-doubt-desk">Doubt Desk</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <section class="dashboard-hero">
+    <h1>Faculty Dashboard</h1>
+    <p>Manage and respond to student feedback</p>
+    {% if user %}
+    <div class="user-info">
+      <span> {{ user.name }}</span>
+      <span> {{ user.email }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="dashboard-container">
+    <div class="feedback-stats fade-in-up">
+      <div class="stat-card-small">
+        <div class="stat-number">{{ total_feedbacks }}</div>
+        <div class="stat-label">Total Feedbacks</div>
+      </div>
+      <div class="stat-card-small">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">Pending Replies</div>
+      </div>
+      <div class="stat-card-small">
+        <div class="stat-number">{{ replied_count }}</div>
+        <div class="stat-label">Replied</div>
+      </div>
+    </div>
+
+    <h2 class="section-title fade-in-up stagger-1">Student Feedbacks</h2>
+    
+    {% if feedbacks %}
+    <div class="feedbacks-container fade-in-up stagger-2">
+      {% for feedback in feedbacks %}
+      <div class="feedback-card">
+        <div class="feedback-header">
+          <div class="feedback-meta">
+            <div class="student-info">
+              <span class="student-name"> {{ feedback.student_name }}</span>
+              {% if feedback.is_anonymous %}
+              <span class="student-email anonymous-label">Anonymous submission</span>
+              {% else %}
+              <span class="student-email">{{ feedback.student_email }}</span>
+              {% endif %}
+            </div>
+            <div class="feedback-date">
+              <span> {{ feedback.timestamp }}</span>
+            </div>
+          </div>
+          <div class="feedback-subject">
+            <span> {{ feedback.subject }}</span>
+            {% if feedback.rating %}
+            <span class="rating-badge">{{ feedback.rating }}⭐</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="feedback-content">
+          <p>{{ feedback.feedback }}</p>
+        </div>
+
+        {% if feedback.replies %}
+        <div class="replies-section">
+          <h4> Replies:</h4>
+          {% for reply in feedback.replies %}
+          <div class="reply-card">
+            <div class="reply-header">
+              <span class="faculty-name"> {{ reply.faculty_name }}</span>
+              <span class="reply-date">{{ reply.timestamp }}</span>
+            </div>
+            <p class="reply-text">{{ reply.reply_text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/reply" class="reply-form">
+          <input type="hidden" name="feedback_id" value="{{ feedback.id }}">
+          <div class="reply-input-group">
+            <textarea name="reply_text" placeholder="Type your reply here..." rows="3" required></textarea>
+            <button type="submit" class="reply-btn"> Reply</button>
+          </div>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state fade-in-up stagger-2">
+      <div class="empty-icon">📭</div>
+      <h3>No Feedbacks Yet</h3>
+      <p>You haven't received any feedback from students yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    document.querySelectorAll('textarea[name="reply_text"]').forEach(textarea => {
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+      });
+    });
+
+    document.querySelectorAll('.reply-form').forEach(form => {
+      form.addEventListener('submit', function(e) {
+        const btn = this.querySelector('.reply-btn');
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Analytics - Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_dashboard.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/student-dashboard">Dashboard</a></li>
+      <li><a href="/analytics" class="active">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="analytics-wrapper fade-in-up">
+    <div class="analytics-header">
+      <h1>My Analytics</h1>
+      <p>Your constructive feedback helps shape a better learning experience for everyone.</p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title"><span class="icon">🌟</span>Thank you for your voice!</div>
+      <div class="info-banner" style="margin-bottom:0;">
+        Your thoughtful insights inspire faculty to keep improving. Stay curious, stay vocal, and keep sharing how classes feel for you.
+      </div>
+    </div>
+
+    <div id="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading your analytics...</p>
+    </div>
+
+    <div id="content" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <h3>Total Feedbacks</h3>
+          <p id="total-feedbacks">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Participation Rate</h3>
+          <p id="participation-rate">0%</p>
+        </div>
+        <div class="stat-card">
+          <h3>Faculties Rated</h3>
+          <p id="faculties-rated">0</p>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">🔒</span>Privacy & Safety</div>
+        <div class="info-banner">
+          We automatically filter abusive or offensive submissions and anonymize every entry. Your identity stays protected while your feedback makes a real difference.
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">📘</span>Subjects & Faculties You've Reviewed</div>
+        <div id="subjects-list" class="list-group"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">🗓️</span>Feedback Submission History</div>
+        <div class="chart-container">
+          <canvas id="history-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const studentEmail = '{{ student_email }}';
+    const encodedEmail = encodeURIComponent(studentEmail);
+    let historyChart = null;
+
+    async function loadAnalytics() {
+      try {
+        const response = await fetch(`/api/analytics/student/${encodedEmail}`);
+        if (!response.ok) {
+          throw new Error('Failed to load analytics');
+        }
+        const data = await response.json();
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+
+        document.getElementById('total-feedbacks').textContent = data.total_feedbacks;
+        document.getElementById('participation-rate').textContent = `${data.participation_rate}%`;
+        document.getElementById('faculties-rated').textContent = `${data.faculties_feedback_given} / ${data.total_faculties}`;
+
+        const subjectsListDiv = document.getElementById('subjects-list');
+        subjectsListDiv.innerHTML = '';
+
+        if (Object.keys(data.subjects_feedback).length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `
+            <p>You have not shared feedback yet.</p>
+            <a href="/student-dashboard" class="link-button">Give your first feedback →</a>
+          `;
+          subjectsListDiv.appendChild(empty);
+        } else {
+          Object.entries(data.subjects_feedback).forEach(([subject, feedbacks]) => {
+            const card = document.createElement('div');
+            card.className = 'subject-card';
+
+            const entries = feedbacks.map(fb => {
+              const date = fb.timestamp ? new Date(fb.timestamp).toLocaleDateString() : 'Date unavailable';
+              return `
+                <div class="subject-meta">
+                  <div>
+                    <p>${fb.faculty_name}</p>
+                    <span class="label" style="font-size:0.82rem; font-weight:500; color:var(--medium-gray);">${date}</span>
+                  </div>
+                  <div class="tag">${fb.rating ? `${fb.rating}/5` : 'No rating'}</div>
+                </div>
+              `;
+            }).join('');
+
+            card.innerHTML = `
+              <h3>${subject}</h3>
+              ${entries}
+            `;
+            subjectsListDiv.appendChild(card);
+          });
+        }
+
+        updateHistoryChart(data.submission_history);
+
+      } catch (error) {
+        console.error('Error loading analytics:', error);
+        const loading = document.getElementById('loading');
+        loading.innerHTML = '<p class="error-state">Unable to load analytics right now. Please try again later.</p>';
+      }
+    }
+
+    function updateHistoryChart(historyData) {
+      const ctx = document.getElementById('history-chart').getContext('2d');
+
+      if (historyChart) {
+        historyChart.destroy();
+      }
+
+      if (historyData.length === 0) {
+        ctx.font = '16px Poppins, sans-serif';
+        ctx.fillStyle = '#9ca3af';
+        ctx.textAlign = 'center';
+        ctx.fillText('No submission history available yet', ctx.canvas.width / 2, ctx.canvas.height / 2);
+        return;
+      }
+
+      const labels = historyData.map(d => {
+        const date = new Date(d.date);
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+
+      historyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Feedback Submitted',
+            data: historyData.map(d => d.count),
+            backgroundColor: 'rgba(139, 92, 246, 0.65)',
+            borderColor: '#8b5cf6',
+            borderWidth: 2,
+            borderRadius: 12,
+            hoverBackgroundColor: 'rgba(236, 72, 153, 0.65)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: '#cbd5f5' },
+              grid: { color: 'rgba(148, 163, 184, 0.08)' }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#cbd5f5', stepSize: 1 },
+              grid: { color: 'rgba(148, 163, 184, 0.12)' }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    loadAnalytics();
+  </script>
+</body>
+</html>
+

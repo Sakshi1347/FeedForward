@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doubt Desk - Faculty Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/doubt_desk.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/faculty-dashboard">Dashboard</a></li>
+      <li><a href="/faculty-doubt-desk" class="active">Doubt Desk</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <section class="doubt-desk-hero">
+    <h1> Doubt Desk</h1>
+    <p>Answer questions and doubts from students</p>
+    {% if user %}
+    <div class="user-info">
+      <span> {{ user.name }}</span>
+      <span> {{ user.email }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="doubt-desk-container">
+    <div class="doubt-stats fade-in-up">
+      <div class="stat-card">
+        <div class="stat-number">{{ total_doubts }}</div>
+        <div class="stat-label">Total Questions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ answered_count }}</div>
+        <div class="stat-label">Answered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+
+    <!-- AI Assistant Toggle -->
+    <div class="ai-assistant-control fade-in-up stagger-1">
+      <div class="ai-control-card">
+        <div class="ai-control-header">
+          <div class="ai-icon">🤖</div>
+          <div class="ai-control-info">
+            <h3>AI Assistant Mode</h3>
+            <p>Enable AI to automatically respond to student doubts in real-time</p>
+          </div>
+        </div>
+        <div class="toggle-switch-wrapper">
+          <label class="toggle-switch">
+            <input type="checkbox" id="aiModeToggle" {% if ai_mode_enabled %}checked{% endif %}>
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label" id="aiModeStatus">
+            {% if ai_mode_enabled %}AI Mode: ON{% else %}AI Mode: OFF{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="questions-section fade-in-up">
+      <h2 class="section-title"> Student Questions</h2>
+      
+      {% if doubts %}
+      <div class="doubts-container">
+        {% for doubt in doubts %}
+        <div class="doubt-card {% if doubt.replies and doubt.replies|length > 0 %}answered{% else %}pending{% endif %}">
+          <div class="doubt-header">
+            <div class="doubt-meta">
+              <div class="student-info">
+                <span class="student-name"> {{ doubt.student_name }}</span>
+                <span class="student-email">{{ doubt.student_email }}</span>
+              </div>
+              <div class="doubt-date">
+                <span> {{ doubt.timestamp[:19] }}</span>
+              </div>
+            </div>
+            <div class="doubt-status">
+              {% if doubt.replies and doubt.replies|length > 0 %}
+              <span class="status-badge answered-badge"> Answered</span>
+              {% else %}
+              <span class="status-badge pending-badge"> Pending</span>
+              {% endif %}
+            </div>
+            {% if doubt.subject %}
+            <div class="doubt-subject">
+              <span> {{ doubt.subject }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="doubt-content">
+            <p>{{ doubt.question }}</p>
+          </div>
+
+          {% if doubt.replies and doubt.replies|length > 0 %}
+          <div class="replies-section">
+            <h4> Your Replies:</h4>
+            {% for reply in doubt.replies %}
+            <div class="reply-card {% if reply.is_ai_reply %}ai-reply{% endif %}">
+              <div class="reply-header">
+                <div>
+                  <span class="faculty-name">{{ reply.faculty_name }}</span>
+                  {% if reply.is_ai_reply %}
+                  <span class="ai-badge">🤖 AI Generated</span>
+                  {% endif %}
+                </div>
+                <span class="reply-date"> {{ reply.timestamp[:19] }}</span>
+              </div>
+              <p class="reply-text">{{ reply.reply_text }}</p>
+              {% if reply.is_ai_reply %}
+              <div class="ai-feedback-buttons" data-reply-id="{{ reply.id }}">
+                <button class="feedback-btn helpful-btn" data-helpful="true" title="Mark as Helpful">
+                  ✅ Helpful
+                </button>
+                <button class="feedback-btn incorrect-btn" data-helpful="false" title="Mark as Incorrect">
+                  ❌ Incorrect
+                </button>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <form method="POST" action="/reply-to-doubt" class="reply-form" data-doubt-id="{{ doubt.id }}" data-question="{{ doubt.question }}" data-subject="{{ doubt.subject or 'General Query' }}">
+            <input type="hidden" name="doubt_id" value="{{ doubt.id }}">
+            <input type="hidden" name="is_ai_reply" id="is_ai_reply_{{ doubt.id }}" value="false">
+            <div class="reply-input-group">
+              <textarea name="reply_text" id="reply_text_{{ doubt.id }}" placeholder="Type your answer here..." rows="4" {% if not ai_mode_enabled %}required{% endif %}></textarea>
+              <div class="reply-actions">
+                <button type="button" class="ai-suggest-btn" data-doubt-id="{{ doubt.id }}" title="Generate AI Response">
+                  <span>🤖</span> AI Suggest
+                </button>
+                <button type="submit" class="reply-btn">
+                  {% if doubt.replies and doubt.replies|length > 0 %}
+                   Add Another Reply
+                  {% else %}
+                   Answer Question
+                  {% endif %}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"></div>
+        <h3>No Questions Yet</h3>
+        <p>You haven't received any questions from students yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const aiModeEnabled = {{ 'true' if ai_mode_enabled else 'false' }};
+    
+    // AI Mode Toggle
+    const aiModeToggle = document.getElementById('aiModeToggle');
+    const aiModeStatus = document.getElementById('aiModeStatus');
+    
+    aiModeToggle.addEventListener('change', async function() {
+      const enabled = this.checked;
+      
+      try {
+        const response = await fetch('/api/toggle-ai-mode', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ enabled: enabled })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+          aiModeStatus.textContent = `AI Mode: ${enabled ? 'ON' : 'OFF'}`;
+          
+          // Update all reply forms based on AI mode
+          document.querySelectorAll('.reply-form').forEach(form => {
+            const textarea = form.querySelector('textarea[name="reply_text"]');
+            if (enabled) {
+              textarea.removeAttribute('required');
+              textarea.placeholder = 'Type your answer here (or leave empty for AI auto-response)...';
+            } else {
+              textarea.setAttribute('required', 'required');
+              textarea.placeholder = 'Type your answer here...';
+            }
+          });
+          
+          // Show notification
+          showNotification(data.message, 'success');
+        }
+      } catch (error) {
+        console.error('Error toggling AI mode:', error);
+        this.checked = !enabled; // Revert toggle
+        showNotification('Failed to toggle AI mode', 'error');
+      }
+    });
+    
+    // AI Suggest Button
+    document.querySelectorAll('.ai-suggest-btn').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const doubtId = this.getAttribute('data-doubt-id');
+        const form = this.closest('.reply-form');
+        const question = form.getAttribute('data-question');
+        const subject = form.getAttribute('data-subject');
+        const textarea = form.querySelector(`#reply_text_${doubtId}`);
+        
+        // Show loading state
+        this.disabled = true;
+        this.innerHTML = '<span>⏳</span> Generating...';
+        textarea.value = 'Generating AI response...';
+        
+        try {
+          const response = await fetch('/api/generate-ai-response', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              doubt_id: doubtId,
+              question: question,
+              subject: subject
+            })
+          });
+          
+          const data = await response.json();
+          if (data.success) {
+            textarea.value = data.response;
+            showNotification('AI response generated! Review and submit.', 'success');
+          } else {
+            textarea.value = '';
+            showNotification('Failed to generate AI response', 'error');
+          }
+        } catch (error) {
+          console.error('Error generating AI response:', error);
+          textarea.value = '';
+          showNotification('Error generating AI response', 'error');
+        } finally {
+          this.disabled = false;
+          this.innerHTML = '<span>🤖</span> AI Suggest';
+        }
+      });
+    });
+    
+    // Auto-submit AI responses when AI mode is ON and form is submitted without text
+    document.querySelectorAll('.reply-form').forEach(form => {
+      form.addEventListener('submit', async function(e) {
+        const doubtId = this.getAttribute('data-doubt-id');
+        const textarea = this.querySelector(`#reply_text_${doubtId}`);
+        const isAiReplyInput = this.querySelector(`#is_ai_reply_${doubtId}`);
+        
+        // If AI mode is on and no text provided, generate and auto-submit
+        if (aiModeToggle.checked && !textarea.value.trim()) {
+          e.preventDefault();
+          
+          const question = this.getAttribute('data-question');
+          const subject = this.getAttribute('data-subject');
+          const submitBtn = this.querySelector('.reply-btn');
+          
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Generating AI Response...';
+          
+          try {
+            const response = await fetch('/api/generate-ai-response', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                doubt_id: doubtId,
+                question: question,
+                subject: subject
+              })
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+              textarea.value = data.response;
+              isAiReplyInput.value = 'true';
+              // Submit the form with AI response
+              this.submit();
+            } else {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Answer Question';
+              showNotification('Failed to generate AI response. Please type a response.', 'error');
+            }
+          } catch (error) {
+            console.error('Error generating AI response:', error);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Answer Question';
+            showNotification('Error generating AI response. Please type a response.', 'error');
+          }
+        }
+      });
+    });
+    
+    // Notification function
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        padding: 15px 25px;
+        background: ${type === 'success' ? 'rgba(16, 185, 129, 0.9)' : 'rgba(239, 68, 68, 0.9)'};
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'fadeOut 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+    
+    // Initialize form placeholders based on AI mode
+    if (aiModeEnabled) {
+      document.querySelectorAll('.reply-form textarea').forEach(textarea => {
+        textarea.removeAttribute('required');
+        textarea.placeholder = 'Type your answer here (or leave empty for AI auto-response)...';
+      });
+    }
+    
+    // AI Feedback Buttons
+    document.querySelectorAll('.feedback-btn').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const replyId = this.closest('.ai-feedback-buttons').getAttribute('data-reply-id');
+        const isHelpful = this.getAttribute('data-helpful') === 'true';
+        const buttons = this.closest('.ai-feedback-buttons');
+        
+        // Disable buttons
+        buttons.querySelectorAll('.feedback-btn').forEach(b => b.disabled = true);
+        this.textContent = isHelpful ? '⏳ Recording...' : '⏳ Recording...';
+        
+        try {
+          const response = await fetch('/api/ai-feedback', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              reply_id: replyId,
+              is_helpful: isHelpful
+            })
+          });
+          
+          const data = await response.json();
+          if (data.success) {
+            this.textContent = isHelpful ? '✅ Thank you!' : '❌ Noted';
+            this.style.background = isHelpful ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)';
+            showNotification(data.message, 'success');
+            
+            // Hide the other button
+            buttons.querySelectorAll('.feedback-btn').forEach(b => {
+              if (b !== this) {
+                b.style.display = 'none';
+              }
+            });
+          } else {
+            buttons.querySelectorAll('.feedback-btn').forEach(b => b.disabled = false);
+            this.textContent = isHelpful ? '✅ Helpful' : '❌ Incorrect';
+            showNotification('Failed to record feedback', 'error');
+          }
+        } catch (error) {
+          console.error('Error recording feedback:', error);
+          buttons.querySelectorAll('.feedback-btn').forEach(b => b.disabled = false);
+          this.textContent = isHelpful ? '✅ Helpful' : '❌ Incorrect';
+          showNotification('Error recording feedback', 'error');
+        }
+      });
+    });
+  </script>
+  <script src="{{ url_for('static', filename='js/doubt_desk.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "student-feedback-database",
+  "version": "1.0.0",
+  "description": "JavaScript database manager for Student Feedback System",
+  "main": "database.js",
+  "scripts": {
+    "view-users": "node cli.js view-users",
+    "view-students": "node cli.js view-students",
+    "view-teachers": "node cli.js view-teachers",
+    "add-user": "node cli.js add-user",
+    "update-user": "node cli.js update-user",
+    "delete-user": "node cli.js delete-user",
+    "stats": "node cli.js stats"
+  },
+  "keywords": [
+    "database",
+    "students",
+    "teachers",
+    "feedback"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "commander": "^11.1.0",
+    "uuid": "^9.0.1"
+  }
+}

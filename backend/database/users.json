@@ -1,0 +1,78 @@
+{
+  "students": [
+    {
+      "id": "a4c75488-e989-41f7-99b0-69955b913334",
+      "name": "Sakshi ",
+      "email": "sakshi22@gmail.com",
+      "password": "sakshi123",
+      "role": "student",
+      "created_at": "2025-11-01T21:50:03.330172",
+      "updated_at": "2025-11-01T21:50:03.330183"
+    },
+    {
+      "id": "e43dfea5-d5f9-4f0e-a8f5-676cd0584cc7",
+      "name": "Kanishka Latwal",
+      "email": "kanishkalatwal2@gmail.com",
+      "password": "kanishka123",
+      "role": "student",
+      "created_at": "2025-11-10T13:17:40.525116",
+      "updated_at": "2025-11-10T13:17:40.525140"
+    },
+    {
+      "id": "3e47eadd-56c9-4439-8b58-35346af9360c",
+      "name": "sakshi",
+      "email": "sakshi12@gmail.com",
+      "password": "sakshi123",
+      "role": "student",
+      "created_at": "2025-11-10T21:11:45.171673",
+      "updated_at": "2025-11-10T21:11:45.171685"
+    }
+  ],
+  "teachers": [
+    {
+      "id": "d7bedcb4-708f-4b14-a6ea-dc8ce933792f",
+      "name": "Rahul Singh",
+      "email": "rahul22@gmail.com",
+      "password": "rahul123",
+      "role": "faculty",
+      "created_at": "2025-11-01T21:21:32.010119",
+      "updated_at": "2025-11-01T21:21:32.010127"
+    },
+    {
+      "id": "36e7da56-2af2-424b-92bf-0ef7087c925e",
+      "name": "Aviral awasthi",
+      "email": "aviral22@gmail.com",
+      "password": "aviral123",
+      "role": "faculty",
+      "created_at": "2025-11-02T20:50:58.173832",
+      "updated_at": "2025-11-02T20:50:58.173865"
+    },
+    {
+      "id": "18888a99-1748-4434-83ec-bd253bb43f4f",
+      "name": "Khushi ansari",
+      "email": "khushi22@gmail.com",
+      "password": "khushi123",
+      "role": "faculty",
+      "created_at": "2025-11-02T20:52:18.797064",
+      "updated_at": "2025-11-02T20:52:18.797083"
+    },
+    {
+      "id": "86c53500-ac32-464d-9dbe-6892793dd7c2",
+      "name": "Kanishka Latwal",
+      "email": "kanishkalatwal2@gmail.com",
+      "password": "kanishka123",
+      "role": "faculty",
+      "created_at": "2025-11-10T13:18:53.971062",
+      "updated_at": "2025-11-10T13:18:53.971082"
+    },
+    {
+      "id": "23b8a5ac-df08-4991-b179-319d8b0d7dcc",
+      "name": "Govind",
+      "email": "govind22@gmail.com",
+      "password": "govind123",
+      "role": "faculty",
+      "created_at": "2025-11-10T21:51:44.965982",
+      "updated_at": "2025-11-10T21:51:44.965989"
+    }
+  ]
+}

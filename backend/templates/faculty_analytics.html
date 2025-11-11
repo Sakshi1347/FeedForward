@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Analytics - Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_dashboard.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/faculty-dashboard">Dashboard</a></li>
+      <li><a href="/analytics" class="active">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="analytics-wrapper fade-in-up">
+    <div class="analytics-header">
+      <h1>Analytics Dashboard</h1>
+      <p>Deep insights into your student feedback to celebrate strengths and identify opportunities for growth.</p>
+    </div>
+
+    <div id="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading analytics...</p>
+    </div>
+
+    <div id="content" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <h3>Total Feedbacks</h3>
+          <p id="total-feedbacks">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Average Rating</h3>
+          <p id="avg-rating">0.0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Abusive Feedbacks</h3>
+          <p id="abusive-count">0</p>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">📚</span>Average Rating by Subject</div>
+        <div id="subject-ratings" class="stat-grid"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span class="icon">🤖</span>AI-Generated Summary</div>
+        <div class="info-banner">
+          <strong>Smart Summary:</strong>
+          <p id="ai-summary">Analyzing feedback...</p>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="section-title"><span class="icon">📈</span>Performance Trend</div>
+          <div class="chart-container">
+            <canvas id="trend-chart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="section-title"><span class="icon">🌈</span>Sentiment Distribution</div>
+          <div class="chart-container">
+            <canvas id="sentiment-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-grid" style="margin-top:30px;">
+        <div class="section-card">
+          <div class="section-title"><span class="icon">⭐</span>Top Strengths</div>
+          <ul id="strengths-list" class="list-group"></ul>
+        </div>
+        <div class="section-card">
+          <div class="section-title"><span class="icon">🛠️</span>Scope of Improvement</div>
+          <ul id="improvements-list" class="list-group"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const facultyEmail = '{{ faculty_email }}';
+    const encodedEmail = encodeURIComponent(facultyEmail);
+    let sentimentChart = null;
+    let trendChart = null;
+
+    async function loadAnalytics() {
+      try {
+        const response = await fetch(`/api/analytics/faculty/${encodedEmail}`);
+        if (!response.ok) {
+          throw new Error('Failed to load analytics');
+        }
+        const data = await response.json();
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+
+        document.getElementById('total-feedbacks').textContent = data.total_feedbacks;
+        document.getElementById('avg-rating').textContent = data.overall_avg_rating.toFixed(1);
+        document.getElementById('abusive-count').textContent = data.abusive_feedback_count;
+
+        const subjectRatingsDiv = document.getElementById('subject-ratings');
+        subjectRatingsDiv.innerHTML = '';
+        if (Object.keys(data.subject_ratings).length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No subject ratings available yet.';
+          subjectRatingsDiv.appendChild(empty);
+        } else {
+          for (const [subject, rating] of Object.entries(data.subject_ratings)) {
+            const card = document.createElement('div');
+            card.className = 'subject-card';
+            card.innerHTML = `
+              <h3>${subject}</h3>
+              <div class="subject-meta">
+                <p>Average Rating</p>
+                <div class="tag">${rating}</div>
+              </div>
+            `;
+            subjectRatingsDiv.appendChild(card);
+          }
+        }
+
+        document.getElementById('ai-summary').textContent = data.ai_summary;
+
+        const strengthsList = document.getElementById('strengths-list');
+        strengthsList.innerHTML = '';
+        if (data.strengths.length === 0) {
+          const item = document.createElement('li');
+          item.textContent = 'No strengths identified yet.';
+          strengthsList.appendChild(item);
+        } else {
+          data.strengths.forEach(strength => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+              <div>
+                <div class="label">${strength}</div>
+                <span>Students frequently praised this aspect.</span>
+              </div>
+            `;
+            strengthsList.appendChild(li);
+          });
+        }
+
+        const improvementsList = document.getElementById('improvements-list');
+        improvementsList.innerHTML = '';
+        if (data.improvements.length === 0) {
+          const item = document.createElement('li');
+          item.textContent = 'No improvement areas identified yet.';
+          improvementsList.appendChild(item);
+        } else {
+          data.improvements.forEach(improvement => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+              <div>
+                <div class="label">${improvement.area}</div>
+                <span>${improvement.suggestion}</span>
+              </div>
+            `;
+            improvementsList.appendChild(li);
+          });
+        }
+
+        updateSentimentChart(data.sentiment_distribution);
+        updateTrendChart(data.performance_trend);
+
+      } catch (error) {
+        console.error('Error loading analytics:', error);
+        const loading = document.getElementById('loading');
+        loading.innerHTML = '<p class="error-state">Error loading analytics. Please try again later.</p>';
+      }
+    }
+
+    function updateSentimentChart(sentimentData) {
+      const ctx = document.getElementById('sentiment-chart').getContext('2d');
+      if (sentimentChart) {
+        sentimentChart.destroy();
+      }
+
+      sentimentChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Positive', 'Neutral', 'Negative'],
+          datasets: [{
+            data: [sentimentData.positive, sentimentData.neutral, sentimentData.negative],
+            backgroundColor: ['#10b981', '#6b7280', '#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#e2e8f0'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTrendChart(trendData) {
+      const ctx = document.getElementById('trend-chart').getContext('2d');
+      if (trendChart) {
+        trendChart.destroy();
+      }
+
+      if (trendData.length === 0) {
+        ctx.font = '16px Poppins, sans-serif';
+        ctx.fillStyle = '#9ca3af';
+        ctx.textAlign = 'center';
+        ctx.fillText('No trend data available yet', ctx.canvas.width / 2, ctx.canvas.height / 2);
+        return;
+      }
+
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trendData.map(d => d.month),
+          datasets: [{
+            label: 'Average Rating',
+            data: trendData.map(d => d.average_rating),
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.25)',
+            borderWidth: 3,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 4,
+            pointBackgroundColor: '#a78bfa'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: '#cbd5f5' },
+              grid: { color: 'rgba(148, 163, 184, 0.15)' }
+            },
+            y: {
+              beginAtZero: false,
+              min: 0,
+              max: 5,
+              ticks: { color: '#cbd5f5' },
+              grid: { color: 'rgba(148, 163, 184, 0.12)' }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    }
+
+    loadAnalytics();
+  </script>
+</body>
+</html>
+

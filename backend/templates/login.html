@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Feedback System</title>
+  <link rel="stylesheet" href="../frontend/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Login</h2>
+    <form method="POST" action="/login">
+      <label for="role">Role:</label>
+      <select name="role" required>
+        <option value="student">Student</option>
+        <option value="faculty">Faculty</option>
+      </select>
+      <label>Email:</label>
+      <input type="email" name="email" required>
+      <label>Password:</label>
+      <input type="password" name="password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p>Don’t have an account? <a href="/register">Register here</a></p>
+  </div>
+</body>
+</html>

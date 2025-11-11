@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doubt Desk - Student Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/doubt_desk.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/student-dashboard">Dashboard</a></li>
+      <li><a href="/student-feedback-history">My Feedbacks</a></li>
+      <li><a href="/student-doubt-desk" class="active">Doubt Desk</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <section class="doubt-desk-hero">
+    <h1> Doubt Desk</h1>
+    <p>Ask questions to your faculty members and get answers</p>
+    {% if user %}
+    <div class="user-info">
+      <span> {{ user.name }}</span>
+      <span> {{ user.email }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="doubt-desk-container">
+    <!-- Statistics Section -->
+    <div class="doubt-stats fade-in-up">
+      <div class="stat-card">
+        <div class="stat-number">{{ total_doubts }}</div>
+        <div class="stat-label">Total Questions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ answered_count }}</div>
+        <div class="stat-label">Answered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+
+    <!-- Ask Question Section -->
+    <div class="ask-question-section fade-in-up">
+      <h2 class="section-title"> Ask a Question</h2>
+      
+      <form method="POST" action="/submit-doubt" class="doubt-form" id="doubtForm">
+        <div class="form-group">
+          <label for="faculty_email">Select Faculty Member:</label>
+          <select name="faculty_email" id="faculty_email" required>
+            <option value="">-- Select Faculty Member --</option>
+            {% for faculty in faculties %}
+            <option value="{{ faculty.email }}" data-name="{{ faculty.name }}">
+               {{ faculty.name }} ({{ faculty.email }})
+            </option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="faculty_name" id="faculty_name">
+        </div>
+
+        <div class="form-group">
+          <label for="subject">Subject/Category:</label>
+          <input type="text" id="subject" name="subject" placeholder="e.g., Mathematics, Programming, General" value="General">
+        </div>
+
+        <div class="form-group">
+          <label for="question">Your Question:</label>
+          <textarea id="question" name="question" rows="6" placeholder="Type your question or doubt here..." required></textarea>
+          <div class="char-count">
+            <span id="charCount">0</span> / 1000 characters
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary pulse-on-hover" id="submitBtn">
+           Submit Question
+        </button>
+      </form>
+    </div>
+
+    <!-- My Questions Section -->
+    <div class="my-questions-section fade-in-up">
+      <h2 class="section-title"> My Questions</h2>
+      
+      {% if doubts %}
+      <div class="doubts-container">
+        {% for doubt in doubts %}
+        <div class="doubt-card {% if doubt.replies and doubt.replies|length > 0 %}answered{% else %}pending{% endif %}">
+          <div class="doubt-header">
+            <div class="doubt-meta">
+              <div class="faculty-info">
+                <span class="faculty-name"> {{ doubt.faculty_name }}</span>
+                <span class="faculty-email">{{ doubt.faculty_email }}</span>
+              </div>
+              <div class="doubt-date">
+                <span> {{ doubt.timestamp[:19] }}</span>
+              </div>
+            </div>
+            <div class="doubt-status">
+              {% if doubt.replies and doubt.replies|length > 0 %}
+              <span class="status-badge answered-badge"> Answered</span>
+              {% else %}
+              <span class="status-badge pending-badge"> Pending</span>
+              {% endif %}
+            </div>
+            {% if doubt.subject %}
+            <div class="doubt-subject">
+              <span> {{ doubt.subject }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="doubt-content">
+            <p>{{ doubt.question }}</p>
+          </div>
+
+          {% if doubt.replies and doubt.replies|length > 0 %}
+          <div class="replies-section">
+            <h4> Faculty Reply:</h4>
+            {% for reply in doubt.replies %}
+            <div class="reply-card">
+              <div class="reply-header">
+                <span class="faculty-name"> {{ reply.faculty_name }}</span>
+                <span class="reply-date"> {{ reply.timestamp[:19] }}</span>
+              </div>
+              <p class="reply-text">{{ reply.reply_text }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="no-reply">
+            <p> Waiting for faculty response...</p>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"></div>
+        <h3>No Questions Yet</h3>
+        <p>You haven't asked any questions yet. Ask your first question above!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/doubt_desk.js') }}"></script>
+</body>
+</html>

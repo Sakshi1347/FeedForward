@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Student Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/home">Home</a></li>
+      <li><a href="/feedback">Feedback</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="container contact-container fade-in-up">
+    <h2>📧 Contact Us</h2>
+    <p class="contact-subtitle">Have a query or feedback? Get in touch with us!</p>
+
+    <div class="contact-info fade-in-up stagger-1">
+      <div class="contact-info-card">
+        <div class="contact-icon">📧</div>
+        <h3>Email</h3>
+        <p>support@feedbacksystem.com</p>
+      </div>
+      
+      <div class="contact-info-card">
+        <div class="contact-icon">📞</div>
+        <h3>Phone</h3>
+        <p>+1 (555) 123-4567</p>
+      </div>
+      
+      <div class="contact-info-card">
+        <div class="contact-icon">📍</div>
+        <h3>Address</h3>
+        <p>123 Education St, Learning City</p>
+      </div>
+    </div>
+
+    <form id="contactForm" class="contact-form fade-in-up stagger-2">
+      <div class="form-group contact-form-wrapper">
+        <label for="contact-name">Name:</label>
+        <input type="text" id="contact-name" name="name" placeholder="Your name" required>
+      </div>
+
+      <div class="form-group contact-form-wrapper">
+        <label for="contact-email">Email:</label>
+        <input type="email" id="contact-email" name="email" placeholder="Your email" required>
+      </div>
+
+      <div class="form-group contact-form-wrapper">
+        <label for="contact-subject">Subject:</label>
+        <input type="text" id="contact-subject" name="subject" placeholder="Message subject" required>
+      </div>
+
+      <div class="form-group contact-form-wrapper">
+        <label for="contact-message">Message:</label>
+        <textarea id="contact-message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+      </div>
+
+      <div class="contact-submit-wrapper">
+        <button type="submit" class="btn-primary pulse-on-hover">Send Message</button>
+      </div>
+    </form>
+    
+    <div id="successMessage" style="display: none; margin-top: 20px; padding: 15px; background: #4caf50; color: white; border-radius: 10px; text-align: center; animation: fadeIn 0.5s ease-out;">
+      <strong>✓</strong> Message sent successfully! We'll get back to you soon.
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitBtn = this.querySelector('button');
+      submitBtn.textContent = 'Sending...';
+      submitBtn.disabled = true;
+      
+      setTimeout(() => {
+        this.style.display = 'none';
+        document.getElementById('successMessage').style.display = 'block';
+       
+        setTimeout(() => {
+          this.reset();
+          this.style.display = 'flex';
+          document.getElementById('successMessage').style.display = 'none';
+          submitBtn.textContent = 'Send Message';
+          submitBtn.disabled = false;
+        }, 3000);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

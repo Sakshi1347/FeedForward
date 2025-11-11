@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Feedback System - Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/home">Home</a></li>
+      <li><a href="/feedback">Feedback</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Banner Section -->
+  <section class="hero-banner fade-in-up">
+    <h1>Welcome to Student Feedback System</h1>
+    <p>Empowering students and faculty with a seamless platform to share insights, provide feedback, and drive academic excellence through continuous improvement.</p>
+  </section>
+
+  <section class="home-content">
+    {% if user %}
+    <div class="welcome-card fade-in-up stagger-1">
+      <h2> Hello, {{ user.name }}!</h2>
+      <p><strong>Role:</strong> {{ user.role|title }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+    </div>
+    {% endif %}
+
+    <div class="features-section">
+      <h2>System Features</h2>
+      
+      <div class="feature-cards">
+        <div class="feature-card fade-in-up stagger-1">
+          <div style="font-size: 3.5rem; margin-bottom: 20px; animation: bounce 2s ease-in-out infinite;">📝</div>
+          <h3>Submit Feedback</h3>
+          <p>Share your valuable thoughts and opinions about courses, faculty, and educational experiences. Your feedback helps improve the learning environment.</p>
+          <a href="/feedback">Go to Feedback →</a>
+        </div>
+        
+        <div class="feature-card fade-in-up stagger-2">
+          <div style="font-size: 3.5rem; margin-bottom: 20px; animation: bounce 2s ease-in-out infinite; animation-delay: 0.2s;">📊</div>
+          <h3>View Analytics</h3>
+          <p>Explore comprehensive insights and analytics about feedback data. Track trends, ratings, and patterns to understand the overall educational experience.</p>
+          <a href="/analytics">View Analytics →</a>
+        </div>
+        
+        <div class="feature-card fade-in-up stagger-3">
+          <div style="font-size: 3.5rem; margin-bottom: 20px; animation: bounce 2s ease-in-out infinite; animation-delay: 0.4s;">📧</div>
+          <h3>Contact Support</h3>
+          <p>Get in touch with our support team for assistance, questions, or inquiries. We're here to help you make the most of the feedback system.</p>
+          <a href="/contact">Contact Us →</a>
+        </div>
+      </div>
+    </div>
+    <div class="quick-stats">
+      <div>
+        <div class="stat-box fade-in-up stagger-1">
+          <div>100+</div>
+          <div>Active Users</div>
+        </div>
+        <div class="stat-box fade-in-up stagger-2">
+          <div>500+</div>
+          <div>Feedbacks Submitted</div>
+        </div>
+        <div class="stat-box fade-in-up stagger-3">
+          <div>4.8⭐</div>
+          <div>Average Rating</div>
+        </div>
+        <div class="stat-box fade-in-up stagger-1">
+          <div>50+</div>
+          <div>Faculty Members</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+   
+    document.querySelectorAll('.feature-card').forEach((card, index) => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-12px) scale(1.05)';
+      });
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>

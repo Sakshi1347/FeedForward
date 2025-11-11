@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback - Student Feedback System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">✨ Feedback System</div>
+    <ul class="menu">
+      <li><a href="/home">Home</a></li>
+      <li><a href="/feedback">Feedback</a></li>
+      <li><a href="/analytics">Analytics</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="container feedback-container fade-in-up">
+    <h2> Submit Your Feedback</h2>
+    <p class="feedback-subtitle">Share your thoughts and help improve the educational experience</p>
+    <form id="feedbackForm" class="feedback-form fade-in-up stagger-1">
+      <div class="form-group">
+        <label for="subject">Subject:</label>
+        <input type="text" id="subject" name="subject" placeholder="Enter subject name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="faculty">Faculty Name:</label>
+        <input type="text" id="faculty" name="faculty" placeholder="Enter faculty name" required>
+      </div>
+
+      <div class="form-group rating-select">
+        <label for="rating">Rating:</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select rating</option>
+          <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+          <option value="4">⭐⭐⭐⭐ Very Good</option>
+          <option value="3">⭐⭐⭐ Good</option>
+          <option value="2">⭐⭐ Fair</option>
+          <option value="1">⭐ Poor</option>
+        </select>
+      </div>
+
+      <div class="form-group feedback-textarea-wrapper">
+        <label for="feedback">Your Feedback:</label>
+        <textarea id="feedback" name="feedback" rows="5" placeholder="Write your feedback here..." required></textarea>
+      </div>
+
+      <div class="submit-wrapper">
+        <button type="submit" class="btn-primary pulse-on-hover">Submit Feedback</button>
+      </div>
+    </form>
+    
+    <div id="successMessage" style="display: none; margin-top: 20px; padding: 15px; background: #4caf50; color: white; border-radius: 10px; text-align: center; animation: fadeIn 0.5s ease-out;">
+      <strong>✓</strong> Feedback submitted successfully!
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitBtn = this.querySelector('button');
+      submitBtn.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+      
+      setTimeout(() => {
+        this.style.display = 'none';
+        document.getElementById('successMessage').style.display = 'block';
+        
+        setTimeout(() => {
+          this.reset();
+          this.style.display = 'flex';
+          document.getElementById('successMessage').style.display = 'none';
+          submitBtn.textContent = 'Submit Feedback';
+          submitBtn.disabled = false;
+        }, 3000);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "verified_answers": [],
+  "subject_knowledge": {
+    "dbms": {
+      "concepts": {
+        "normalization": "Normalization is the process of organizing data in a database to reduce redundancy and dependency. Key forms: 1NF (atomic values), 2NF (no partial dependencies), 3NF (no transitive dependencies).",
+        "sql": "SQL (Structured Query Language) is used to manage relational databases. Basic commands: SELECT (retrieve), INSERT (add), UPDATE (modify), DELETE (remove).",
+        "erd": "Entity-Relationship Diagram (ERD) visually represents database structure with entities (tables), attributes (columns), and relationships (connections).",
+        "primary_key": "A primary key uniquely identifies each row in a table. It cannot be NULL and must be unique.",
+        "foreign_key": "A foreign key references the primary key of another table, establishing relationships between tables."
+      },
+      "common_questions": []
+    },
+    "programming": {
+      "concepts": {
+        "variable": "A variable stores data values. Declare with a type (int, string, etc.) and assign values using = operator.",
+        "function": "A function is a reusable block of code that performs a specific task. It can accept parameters and return values.",
+        "loop": "Loops repeat code execution. Types: for (known iterations), while (condition-based), do-while (at least once).",
+        "algorithm": "An algorithm is a step-by-step procedure to solve a problem. Key properties: input, output, definiteness, finiteness, effectiveness.",
+        "debugging": "Debugging is finding and fixing errors. Use breakpoints, print statements, and step-through execution."
+      },
+      "common_questions": []
+    },
+    "mathematics": {
+      "concepts": {
+        "derivative": "A derivative measures the rate of change. Formula: f'(x) = lim(h→0) [f(x+h) - f(x)]/h",
+        "integral": "An integral finds the area under a curve. Definite integral has limits; indefinite integral gives antiderivative.",
+        "equation": "An equation states two expressions are equal. Solve by isolating the variable using inverse operations."
+      },
+      "common_questions": []
+    }
+  },
+  "feedback_data": {
+    "helpful_responses": [],
+    "incorrect_responses": []
+  }
+}
+
